@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohamed Yosry — Data Analyst & Business Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --bg-0: #060810;
+  --bg-1: #0a0d18;
+  --bg-2: #0f1322;
+  --bg-3: #141829;
+  --bg-card: #111525;
+  --bg-card2: #161b2e;
+  --surface: #1c2236;
+
+  --cyan:   #06d6ff;
+  --cyan-d: #0494b3;
+  --lime:   #a8ff3e;
+  --lime-d: #6dbf1a;
+  --amber:  #ffb547;
+  --rose:   #ff5470;
+  --violet: #8b5cf6;
+
+  --text-1: #f0f4ff;
+  --text-2: #8c9bbf;
+  --text-3: #4e5a7a;
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(6,214,255,0.2);
+
+  --ff-display: 'Clash Display', sans-serif;
+  --ff-body: 'Cabinet Grotesk', sans-serif;
+  --ff-mono: 'JetBrains Mono', monospace;
+
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+
+  --shadow-glow: 0 0 60px rgba(6,214,255,0.12);
+  --shadow-card: 0 8px 40px rgba(0,0,0,0.5);
+  --shadow-hover: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(6,214,255,0.18);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--ff-body);
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+/* Grain overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.6;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-1); }
+::-webkit-scrollbar-thumb { background: var(--cyan-d); border-radius: 2px; }
+
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+.container { max-width: 1240px; margin: 0 auto; padding: 0 2rem; }
+.section-pad { padding: 8rem 0; }
+.section-pad-sm { padding: 5rem 0; }
+
+.eyebrow {
+  font-family: var(--ff-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--cyan); }
+
+.heading-xl {
+  font-family: var(--ff-display);
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.heading-lg {
+  font-family: var(--ff-display);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.heading-md {
+  font-family: var(--ff-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.text-cyan { color: var(--cyan); }
+.text-lime { color: var(--lime); }
+.text-amber { color: var(--amber); }
+.text-muted { color: var(--text-2); }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-family: var(--ff-mono);
+  font-size: 0.7rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-accent);
+  color: var(--cyan);
+  background: rgba(6,214,255,0.05);
+  letter-spacing: 0.04em;
+}
+.tag-amber { border-color: rgba(255,181,71,0.3); color: var(--amber); background: rgba(255,181,71,0.05); }
+.tag-lime  { border-color: rgba(168,255,62,0.3);  color: var(--lime);  background: rgba(168,255,62,0.05); }
+.tag-rose  { border-color: rgba(255,84,112,0.3);  color: var(--rose);  background: rgba(255,84,112,0.05); }
+.tag-violet{ border-color: rgba(139,92,246,0.3);  color: var(--violet);background: rgba(139,92,246,0.05); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-family: var(--ff-body);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.75rem 1.6rem;
+  border-radius: var(--r-sm);
+  transition: all 0.22s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary {
+  background: var(--cyan);
+  color: var(--bg-0);
+}
+.btn-primary:hover { background: #fff; box-shadow: 0 0 30px rgba(6,214,255,0.4); transform: translateY(-2px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-1);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+
+.btn-ghost {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: rgba(6,214,255,0.1); color: var(--cyan); border-color: var(--border-accent); transform: translateY(-2px); }
+
+.btn-lime { background: var(--lime); color: #0a0d18; }
+.btn-lime:hover { background: #c4ff5a; transform: translateY(-2px); box-shadow: 0 0 30px rgba(168,255,62,0.4); }
+
+/* Divider */
+.divider-line {
+  width: 56px; height: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--lime));
+  border-radius: 2px;
+  margin: 1.4rem 0;
+}
+
+/* Scroll Reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+[data-reveal].revealed { opacity: 1; transform: translateY(0); }
+[data-reveal-delay="1"] { transition-delay: 0.1s; }
+[data-reveal-delay="2"] { transition-delay: 0.2s; }
+[data-reveal-delay="3"] { transition-delay: 0.3s; }
+[data-reveal-delay="4"] { transition-delay: 0.4s; }
+[data-reveal-delay="5"] { transition-delay: 0.5s; }
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════ */
+#cur-dot, #cur-ring {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+#cur-dot  { width: 7px; height: 7px; background: var(--cyan); transition: transform 0.08s; }
+#cur-ring {
+  width: 32px; height: 32px;
+  border: 1.5px solid rgba(6,214,255,0.45);
+  transition: width 0.22s, height 0.22s, border-color 0.22s, transform 0.12s ease;
+}
+body.hovered #cur-ring { width: 50px; height: 50px; border-color: rgba(6,214,255,0.7); }
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+  padding: 1.3rem 0;
+  transition: all 0.35s ease;
+}
+#nav.scrolled {
+  background: rgba(6,8,16,0.88);
+  backdrop-filter: blur(24px);
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: var(--ff-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: -0.03em;
+}
+.nav-logo span { color: var(--cyan); }
+.nav-links {
+  display: flex; align-items: center; gap: 2.4rem;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--cyan);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav-links a:hover { color: var(--cyan); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.nav-cta-group { display: flex; gap: 0.75rem; align-items: center; }
+.btn-nav-cv {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--ff-mono); font-size: 0.72rem;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--lime); border: 1px solid rgba(168,255,62,0.35);
+  padding: 0.45rem 1rem; border-radius: var(--r-sm);
+  background: rgba(168,255,62,0.05);
+  transition: all 0.2s;
+}
+.btn-nav-cv:hover { background: rgba(168,255,62,0.12); transform: translateY(-1px); }
+
+#nav-toggle {
+  display: none; flex-direction: column; gap: 5px;
+  width: 28px; cursor: pointer;
+}
+#nav-toggle span { height: 2px; background: var(--text-1); border-radius: 2px; transition: all 0.3s; display: block; }
+
+#mobile-menu {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg-0);
+  z-index: 799;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 2rem;
+}
+#mobile-menu.open { display: flex; }
+#mobile-menu a {
+  font-family: var(--ff-display); font-size: 2rem; font-weight: 600;
+  color: var(--text-1); transition: color 0.2s;
+}
+#mobile-menu a:hover { color: var(--cyan); }
+#mobile-close {
+  position: absolute; top: 1.5rem; right: 2rem;
+  font-size: 1.8rem; color: var(--text-2); cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 8rem 0 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated grid bg */
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(6,214,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,214,255,0.025) 1px, transparent 1px);
+  background-size: 70px 70px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+.hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.blob-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(6,214,255,0.13) 0%, transparent 70%);
+  top: -150px; right: -100px;
+  animation: blobPulse 8s ease-in-out infinite;
+}
+.blob-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(168,255,62,0.07) 0%, transparent 70%);
+  bottom: -50px; left: 5%;
+  animation: blobPulse 11s ease-in-out infinite reverse;
+}
+.blob-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(139,92,246,0.09) 0%, transparent 70%);
+  top: 30%; left: 40%;
+  animation: blobPulse 9s ease-in-out infinite 2s;
+}
+@keyframes blobPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  gap: 5rem;
+  align-items: center;
+  position: relative; z-index: 2;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--ff-mono); font-size: 0.72rem;
+  color: var(--cyan); letter-spacing: 0.12em;
+  border: 1px solid var(--border-accent);
+  padding: 0.45rem 1rem; border-radius: 100px;
+  background: rgba(6,214,255,0.06);
+  margin-bottom: 1.8rem;
+  animation: fadeUp 0.7s ease both;
+}
+.hero-badge .pulse {
+  width: 7px; height: 7px;
+  background: var(--lime); border-radius: 50%;
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+@keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+.hero-title { animation: fadeUp 0.7s 0.15s ease both; }
+.hero-title .line2 { display: block; color: var(--cyan); }
+
+.hero-desc {
+  margin-top: 1.5rem;
+  color: var(--text-2);
+  font-size: 1.05rem;
+  max-width: 520px;
+  line-height: 1.75;
+  animation: fadeUp 0.7s 0.3s ease both;
+}
+
+.hero-actions {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  margin-top: 2.2rem;
+  animation: fadeUp 0.7s 0.45s ease both;
+}
+
+.hero-stats-row {
+  display: flex; gap: 0; margin-top: 3.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  animation: fadeUp 0.7s 0.6s ease both;
+}
+.hstat {
+  flex: 1; padding: 1.2rem 1.4rem;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.hstat:last-child { border-right: none; }
+.hstat-num {
+  font-family: var(--ff-display); font-size: 1.9rem; font-weight: 700;
+  color: var(--cyan); line-height: 1;
+}
+.hstat-label {
+  font-family: var(--ff-mono); font-size: 0.65rem;
+  color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em;
+  margin-top: 0.3rem;
+}
+
+/* Hero Dashboard Visual */
+.hero-visual { animation: fadeUp 0.8s 0.35s ease both; }
+.dash-mock {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card), 0 0 80px rgba(6,214,255,0.06);
+  position: relative;
+}
+.dash-mock::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--violet), var(--lime));
+}
+.dash-titlebar {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.9rem 1.2rem;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+}
+.dtb-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dtb-title { font-family: var(--ff-mono); font-size: 0.67rem; color: var(--text-3); margin-left: 0.5rem; }
+.dash-body { padding: 1.2rem; }
+.dash-kpis { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.6rem; margin-bottom: 1rem; }
+.dk { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.7rem; text-align: center; }
+.dk-val { font-family: var(--ff-display); font-size: 1.1rem; font-weight: 700; color: var(--cyan); }
+.dk-label { font-family: var(--ff-mono); font-size: 0.58rem; color: var(--text-3); text-transform: uppercase; margin-top: 0.15rem; }
+.dash-chart-wrap { height: 160px; position: relative; }
+.dash-footer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
+.df-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0.7rem; }
+.df-title { font-family: var(--ff-mono); font-size: 0.6rem; color: var(--text-3); text-transform: uppercase; margin-bottom: 0.4rem; }
+.df-num { font-family: var(--ff-display); font-size: 1.3rem; font-weight: 700; }
+.df-change { font-family: var(--ff-mono); font-size: 0.65rem; margin-top: 0.1rem; }
+.up { color: var(--lime); }
+.down { color: var(--rose); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+/* ═══════════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════════ */
+#about { background: var(--bg-1); }
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6rem; align-items: center; margin-top: 4rem;
+}
+.about-photo-wrap {
+  position: relative;
+}
+.about-photo {
+  width: 100%; aspect-ratio: 4/5;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.about-photo-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  background: linear-gradient(135deg, var(--bg-2) 0%, var(--surface) 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+/* Simulated profile photo via CSS art */
+.profile-art {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #141828 0%, #0d1220 100%);
+  position: relative;
+  overflow: hidden;
+}
+.profile-art::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 60%;
+  background: linear-gradient(0deg, rgba(6,214,255,0.04) 0%, transparent 100%);
+}
+.profile-art-icon {
+  font-size: 9rem;
+  color: rgba(6,214,255,0.25);
+  position: relative; z-index: 1;
+  text-shadow: 0 0 80px rgba(6,214,255,0.3);
+}
+.about-accent-card {
+  position: absolute;
+  background: var(--bg-card);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--r-md);
+  padding: 1rem 1.3rem;
+  box-shadow: var(--shadow-card);
+}
+.aac-1 { bottom: -20px; right: -20px; }
+.aac-2 { top: -16px; left: -20px; }
+.aac-num { font-family: var(--ff-display); font-size: 1.8rem; font-weight: 700; color: var(--cyan); }
+.aac-label { font-family: var(--ff-mono); font-size: 0.62rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; }
+
+.about-content { }
+.about-body { color: var(--text-2); margin-top: 1.2rem; }
+.about-body p { margin-bottom: 1rem; font-size: 0.97rem; line-height: 1.8; }
+.about-body p strong { color: var(--text-1); }
+.about-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 2rem; }
+.pillar-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 1.2rem;
+  transition: all 0.25s;
+}
+.pillar-card:hover { border-color: var(--border-accent); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.pillar-card i { font-size: 1.3rem; color: var(--cyan); margin-bottom: 0.6rem; }
+.pillar-card h4 { font-family: var(--ff-display); font-size: 0.92rem; font-weight: 600; margin-bottom: 0.2rem; }
+.pillar-card p { font-size: 0.78rem; color: var(--text-2); }
+.about-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.8rem; }
+
+/* ═══════════════════════════════════════════
+   SKILLS
+═══════════════════════════════════════════ */
+#skills { background: var(--bg-0); }
+.skills-intro { margin-top: 1rem; max-width: 580px; color: var(--text-2); }
+.skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 4rem; }
+
+.skill-category { margin-bottom: 0; }
+.skill-cat-title {
+  font-family: var(--ff-mono); font-size: 0.72rem;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.skill-cat-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.skill-bars { display: flex; flex-direction: column; gap: 1.2rem; }
+.sbar-item { }
+.sbar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem; }
+.sbar-name {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-weight: 600; font-size: 0.9rem;
+}
+.sbar-name i { font-size: 0.95rem; color: var(--cyan); width: 18px; text-align: center; }
+.sbar-pct { font-family: var(--ff-mono); font-size: 0.75rem; color: var(--cyan); }
+.sbar-track {
+  height: 5px;
+  background: var(--surface);
+  border-radius: 3px; overflow: hidden;
+}
+.sbar-fill {
+  height: 100%; border-radius: 3px; width: 0%;
+  transition: width 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fill-cyan { background: linear-gradient(90deg, var(--cyan-d), var(--cyan)); }
+.fill-lime { background: linear-gradient(90deg, var(--lime-d), var(--lime)); }
+.fill-amber { background: linear-gradient(90deg, #e09030, var(--amber)); }
+.fill-violet { background: linear-gradient(90deg, #6040c0, var(--violet)); }
+
+.skills-cards { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; margin-top: 1rem; }
+.sk-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 1.4rem;
+  transition: all 0.25s;
+  position: relative; overflow: hidden;
+}
+.sk-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(6,214,255,0.04) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.25s;
+}
+.sk-card:hover { border-color: var(--border-accent); transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.sk-card:hover::before { opacity: 1; }
+.sk-card i { font-size: 1.5rem; color: var(--cyan); margin-bottom: 0.7rem; }
+.sk-card h4 { font-family: var(--ff-display); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; }
+.sk-card p { font-size: 0.76rem; color: var(--text-2); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════
+   PROJECTS
+═══════════════════════════════════════════ */
+#projects { background: var(--bg-1); }
+.projects-intro { max-width: 580px; color: var(--text-2); margin-top: 0.8rem; }
+
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  margin-top: 3rem;
+  position: relative;
+}
+.project-card:hover { border-color: var(--border-accent); box-shadow: var(--shadow-hover); }
+
+/* Featured project (full width) */
+.project-card.featured .proj-inner { display: grid; grid-template-columns: 1fr 1fr; }
+.project-card.featured .proj-visual { border-right: 1px solid var(--border); min-height: 420px; }
+
+.proj-visual {
+  background: var(--bg-2);
+  padding: 1.5rem;
+  position: relative;
+  min-height: 340px;
+  display: flex; flex-direction: column;
+}
+.dash-chrome {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  flex: 1;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+.dash-chrome::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--lime));
+}
+.chrome-bar {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg-3); border-bottom: 1px solid var(--border);
+}
+.chrome-dot { width: 8px; height: 8px; border-radius: 50%; }
+.chrome-label { font-family: var(--ff-mono); font-size: 0.6rem; color: var(--text-3); margin-left: 0.4rem; }
+.chrome-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.7rem; }
+.chrome-kpis { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.5rem; }
+.ckpi { background: var(--bg-2); border-radius: 5px; padding: 0.55rem 0.5rem; text-align: center; border: 1px solid var(--border); }
+.ckpi-val { font-family: var(--ff-display); font-size: 0.95rem; font-weight: 700; }
+.ckpi-lbl { font-family: var(--ff-mono); font-size: 0.52rem; color: var(--text-3); text-transform: uppercase; margin-top: 0.1rem; }
+.chrome-chart { flex: 1; min-height: 0; position: relative; }
+.chrome-chart canvas { width: 100% !important; height: 100% !important; }
+.chrome-mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.cmini { background: var(--bg-2); border-radius: 5px; padding: 0.55rem; border: 1px solid var(--border); }
+.cmini-label { font-family: var(--ff-mono); font-size: 0.55rem; color: var(--text-3); text-transform: uppercase; }
+.cmini-val { font-family: var(--ff-display); font-size: 1.05rem; font-weight: 700; color: var(--lime); }
+.cmini-sub { font-family: var(--ff-mono); font-size: 0.58rem; color: var(--text-3); }
+
+.proj-info { padding: 2.4rem 2.8rem; display: flex; flex-direction: column; justify-content: center; }
+.proj-num { font-family: var(--ff-mono); font-size: 0.68rem; letter-spacing: 0.18em; color: var(--text-3); text-transform: uppercase; margin-bottom: 0.6rem; }
+.proj-title { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.8rem; }
+.proj-title span { color: var(--cyan); }
+.proj-desc { font-size: 0.87rem; color: var(--text-2); line-height: 1.75; margin-bottom: 1.4rem; }
+.proj-insights { margin-bottom: 1.4rem; }
+.proj-insights h5 {
+  font-family: var(--ff-mono); font-size: 0.67rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--lime); margin-bottom: 0.7rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.proj-insights h5::before { content: ''; width: 16px; height: 1px; background: var(--lime); }
+.insight-row { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.45rem; }
+.insight-row i { font-size: 0.7rem; color: var(--lime); margin-top: 0.25rem; flex-shrink: 0; }
+.insight-row span { font-size: 0.82rem; color: var(--text-2); }
+.proj-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+.proj-btns { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+
+/* Grid projects (non-featured) */
+.projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 3rem; }
+.project-card.grid-card .proj-inner { display: flex; flex-direction: column; }
+.project-card.grid-card .proj-visual { min-height: 260px; border-bottom: 1px solid var(--border); border-right: none; }
+.project-card.grid-card .proj-info { padding: 1.8rem; }
+.project-card.grid-card .proj-title { font-size: 1.1rem; }
+
+/* ═══════════════════════════════════════════
+   EXPERIENCE TIMELINE
+═══════════════════════════════════════════ */
+#experience { background: var(--bg-0); }
+.timeline { position: relative; margin-top: 3.5rem; padding-left: 2rem; }
+.timeline::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, var(--cyan) 0%, var(--violet) 50%, transparent 100%);
+}
+.tl-item { position: relative; padding: 0 0 3rem 2.5rem; }
+.tl-dot {
+  position: absolute; left: -2rem; top: 0.2rem;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bg-0); border: 2px solid var(--cyan);
+  transform: translateX(-50%); margin-left: 1px;
+  box-shadow: 0 0 12px rgba(6,214,255,0.4);
+}
+.tl-meta { font-family: var(--ff-mono); font-size: 0.68rem; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.tl-title { font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+.tl-company { font-size: 0.85rem; color: var(--text-2); margin-bottom: 0.7rem; }
+.tl-desc { font-size: 0.84rem; color: var(--text-2); line-height: 1.7; }
+
+/* ═══════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════ */
+#contact { background: var(--bg-1); }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: 4rem; }
+.contact-left { }
+.contact-tagline { color: var(--text-2); font-size: 0.97rem; line-height: 1.8; margin-top: 1rem; max-width: 420px; }
+.contact-items { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 2rem; }
+.ci {
+  display: flex; align-items: center; gap: 1.1rem;
+  padding: 1rem 1.2rem;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  transition: all 0.22s;
+}
+.ci:hover { border-color: var(--border-accent); transform: translateX(4px); }
+.ci-icon {
+  width: 42px; height: 42px;
+  background: rgba(6,214,255,0.08);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cyan); font-size: 1rem; flex-shrink: 0;
+}
+.ci-body h5 { font-family: var(--ff-display); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.1rem; }
+.ci-body a, .ci-body span { font-size: 0.82rem; color: var(--text-2); transition: color 0.2s; }
+.ci:hover .ci-body a { color: var(--cyan); }
+.social-row { display: flex; gap: 0.7rem; margin-top: 1.8rem; }
+.soc-btn {
+  width: 44px; height: 44px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2); font-size: 1rem;
+  transition: all 0.22s;
+}
+.soc-btn:hover { border-color: var(--border-accent); color: var(--cyan); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(6,214,255,0.15); }
+
+/* Contact Form */
+.contact-form-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 2.5rem;
+}
+.cf-title { font-family: var(--ff-display); font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+.cf-sub { font-size: 0.83rem; color: var(--text-2); margin-bottom: 2rem; }
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.cf-group { margin-bottom: 1rem; }
+.cf-group label {
+  display: block; font-family: var(--ff-mono); font-size: 0.67rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 0.5rem;
+}
+.cf-group input, .cf-group textarea, .cf-group select {
+  width: 100%;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0.75rem 1rem;
+  color: var(--text-1); font-family: var(--ff-body); font-size: 0.87rem;
+  outline: none; transition: border-color 0.2s;
+  resize: none;
+}
+.cf-group input:focus, .cf-group textarea:focus, .cf-group select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6,214,255,0.08); }
+.cf-group textarea { height: 110px; }
+.cf-group select option { background: var(--bg-2); }
+.btn-submit {
+  width: 100%;
+  background: var(--cyan); color: var(--bg-0);
+  border: none; border-radius: var(--r-sm);
+  padding: 0.9rem;
+  font-family: var(--ff-body); font-size: 0.93rem; font-weight: 700;
+  cursor: pointer; transition: all 0.22s;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+}
+.btn-submit:hover { background: #fff; box-shadow: 0 0 30px rgba(6,214,255,0.35); transform: translateY(-2px); }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  background: var(--bg-0);
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 0;
+}
+.footer-inner {
+  display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.footer-logo { font-family: var(--ff-display); font-size: 1.1rem; font-weight: 700; color: var(--text-1); }
+.footer-logo span { color: var(--cyan); }
+.footer-copy { font-family: var(--ff-mono); font-size: 0.68rem; color: var(--text-3); }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { font-family: var(--ff-mono); font-size: 0.68rem; color: var(--text-3); transition: color 0.2s; }
+.footer-links a:hover { color: var(--cyan); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 1080px) {
+  .hero-layout { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-photo-wrap { max-width: 380px; }
+  .project-card.featured .proj-inner { grid-template-columns: 1fr; }
+  .project-card.featured .proj-visual { border-right: none; border-bottom: 1px solid var(--border); }
+  .skills-layout { grid-template-columns: 1fr; gap: 3rem; }
+}
+@media (max-width: 768px) {
+  .section-pad { padding: 5rem 0; }
+  .nav-links { display: none; }
+  .nav-cta-group { display: none; }
+  #nav-toggle { display: flex; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .hero-stats-row { flex-wrap: wrap; }
+  .hstat { flex: calc(50% - 0.5rem); border-bottom: 1px solid var(--border); }
+  .cf-row { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .about-pillars { grid-template-columns: 1fr; }
+  .skills-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .container { padding: 0 1.25rem; }
+  .heading-xl { font-size: 2.2rem; }
+}
+
+/* ═══════════════════════════════════════════
+   BACK TO TOP
+═══════════════════════════════════════════ */
+#btt {
+  position: fixed; bottom: 2rem; right: 2rem;
+  width: 46px; height: 46px;
+  background: var(--bg-card); border: 1px solid var(--border-accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cyan); font-size: 1rem;
+  cursor: pointer; transition: all 0.25s;
+  opacity: 0; transform: translateY(10px);
+  z-index: 500;
+}
+#btt.visible { opacity: 1; transform: translateY(0); }
+#btt:hover { background: var(--cyan); color: var(--bg-0); box-shadow: 0 0 20px rgba(6,214,255,0.4); }
+
+/* ═══════════════════════════════════════════
+   LOADING SCREEN
+═══════════════════════════════════════════ */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--bg-0);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9998;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+#loader.gone { opacity: 0; visibility: hidden; }
+.loader-inner { text-align: center; }
+.loader-logo { font-family: var(--ff-display); font-size: 2.5rem; font-weight: 700; color: var(--cyan); }
+.loader-bar-wrap { width: 200px; height: 2px; background: var(--surface); border-radius: 2px; margin: 1.5rem auto 0; overflow: hidden; }
+.loader-bar { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--lime)); width: 0%; border-radius: 2px; transition: width 0.05s linear; }
+.loader-pct { font-family: var(--ff-mono); font-size: 0.75rem; color: var(--text-3); margin-top: 0.6rem; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">MY.</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="lbar"></div></div>
+    <div class="loader-pct" id="lpct">0%</div>
+  </div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- BACK TO TOP -->
+<button id="btt" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <div id="mobile-close"><i class="fas fa-times"></i></div>
+  <a href="#about" class="mm-link">About</a>
+  <a href="#skills" class="mm-link">Skills</a>
+  <a href="#projects" class="mm-link">Projects</a>
+  <a href="#experience" class="mm-link">Experience</a>
+  <a href="#contact" class="mm-link">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">Mohamed<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-cta-group">
+        <a href="#" class="btn-nav-cv" onclick="downloadCV(event)"><i class="fas fa-download"></i> Download CV</a>
+        <a href="#contact" class="btn btn-primary" style="padding:0.5rem 1.1rem;font-size:0.82rem;">Hire Me</a>
+      </div>
+      <div id="nav-toggle"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-blob blob-1"></div>
+  <div class="hero-blob blob-2"></div>
+  <div class="hero-blob blob-3"></div>
+  <div class="container">
+    <div class="hero-layout">
+      <div class="hero-left">
+        <div class="hero-badge"><span class="pulse"></span> Available for Opportunities</div>
+        <h1 class="heading-xl hero-title">
+          Mohamed Yosry<br>
+          <span class="line2">Mohamed</span>
+        </h1>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;animation:fadeUp 0.7s 0.22s both">
+          <span class="tag"><i class="fas fa-chart-line"></i> Data Analyst</span>
+          <span class="tag-amber tag"><i class="fas fa-bullseye"></i> Marketing Analytics</span>
+          <span class="tag-lime tag"><i class="fas fa-briefcase"></i> Business Intelligence</span>
+        </div>
+        <p class="hero-desc">Transforming complex business data into strategic insights. I bridge the gap between <strong style="color:var(--text-1)">marketing intuition</strong> and <strong style="color:var(--cyan)">analytical precision</strong> — turning numbers into revenue-driving decisions.</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary"><i class="fas fa-chart-bar"></i> View Projects</a>
+          <a href="#contact" class="btn btn-outline"><i class="fas fa-paper-plane"></i> Let's Talk</a>
+          <a href="#" class="btn btn-ghost" onclick="downloadCV(event)"><i class="fas fa-download"></i> Resume</a>
+        </div>
+        <div class="hero-stats-row">
+          <div class="hstat">
+            <div class="hstat-num" data-counter="20" data-suffix="+">0</div>
+            <div class="hstat-label">Projects</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-num" data-counter="5" data-suffix="+">0</div>
+            <div class="hstat-label">Tools</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-num" data-counter="142" data-suffix="%">0</div>
+            <div class="hstat-label">Max ROI</div>
+          </div>
+          <div class="hstat">
+            <div class="hstat-num" data-counter="50" data-suffix="K+">0</div>
+            <div class="hstat-label">Rows Analyzed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="hero-visual">
+        <div class="dash-mock">
+          <div class="dash-titlebar">
+            <div class="dtb-dot" style="background:#ff5f57"></div>
+            <div class="dtb-dot" style="background:#febc2e"></div>
+            <div class="dtb-dot" style="background:#28c840"></div>
+            <span class="dtb-title">Marketing Performance Dashboard · Live</span>
+          </div>
+          <div class="dash-body">
+            <div class="dash-kpis">
+              <div class="dk"><div class="dk-val" style="color:var(--cyan)">$2.4M</div><div class="dk-label">Revenue</div></div>
+              <div class="dk"><div class="dk-val" style="color:var(--lime)">142%</div><div class="dk-label">ROI</div></div>
+              <div class="dk"><div class="dk-val" style="color:var(--amber)">4.7×</div><div class="dk-label">ROAS</div></div>
+            </div>
+            <div class="dash-chart-wrap"><canvas id="heroChart"></canvas></div>
+            <div class="dash-footer-row">
+              <div class="df-card">
+                <div class="df-title" style="font-family:var(--ff-mono);font-size:0.58rem;color:var(--text-3);text-transform:uppercase;margin-bottom:0.3rem;">Conversion Rate</div>
+                <div class="df-num" style="font-family:var(--ff-display);font-size:1.3rem;font-weight:700;color:var(--lime)">8.7%</div>
+                <div class="df-change up"><i class="fas fa-arrow-up"></i> +1.2% vs last month</div>
+              </div>
+              <div class="df-card">
+                <div class="df-title" style="font-family:var(--ff-mono);font-size:0.58rem;color:var(--text-3);text-transform:uppercase;margin-bottom:0.3rem;">Customer CAC</div>
+                <div class="df-num" style="font-family:var(--ff-display);font-size:1.3rem;font-weight:700;color:var(--amber)">$12.40</div>
+                <div class="df-change up"><i class="fas fa-arrow-down"></i> -$3.2 vs last month</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about" class="section-pad">
+  <div class="container">
+    <div class="eyebrow">01 — About Me</div>
+    <h2 class="heading-lg" data-reveal>Where Marketing Meets <span class="text-cyan">Data Science</span></h2>
+    <div class="about-grid">
+      <div class="about-photo-wrap" data-reveal>
+        <div class="about-photo">
+          <div class="profile-art">
+            <i class="fas fa-user-tie profile-art-icon"></i>
+          </div>
+        </div>
+        <div class="about-accent-card aac-1">
+          <div class="aac-num">3+</div>
+          <div class="aac-label">Years Experience</div>
+        </div>
+        <div class="about-accent-card aac-2">
+          <div style="font-family:var(--ff-mono);font-size:0.65rem;color:var(--lime);margin-bottom:0.2rem;">📍 Egypt</div>
+          <div style="font-family:var(--ff-mono);font-size:0.62rem;color:var(--text-3)">Open to Remote</div>
+        </div>
+      </div>
+
+      <div class="about-content" data-reveal data-reveal-delay="2">
+        <div class="eyebrow">Who I Am</div>
+        <h3 class="heading-md">Marketing Strategist turned<br><span class="text-cyan">Data Analyst</span></h3>
+        <div class="divider-line"></div>
+        <div class="about-body">
+          <p>I'm <strong>Mohamed Yosry Mohamed</strong> — a Data Analyst with a strong foundation in <strong>Marketing and Business</strong>. My unique background lets me translate raw data into strategic narratives that executives actually act on.</p>
+          <p>I started my career in <strong>marketing</strong>, learning how customers think, how campaigns succeed, and how businesses scale. That experience, combined with my passion for <strong>Python, SQL, and Power BI</strong>, gives me an edge most analysts lack: I understand the business context behind every query.</p>
+          <p>My mission is to make data <strong>accessible, actionable, and impactful</strong> — turning dashboards into decisions and insights into revenue.</p>
+        </div>
+        <div class="about-pillars">
+          <div class="pillar-card" data-reveal data-reveal-delay="1">
+            <i class="fas fa-chart-line"></i>
+            <h4>Data Analysis</h4>
+            <p>Statistical modeling, EDA, and predictive analytics</p>
+          </div>
+          <div class="pillar-card" data-reveal data-reveal-delay="2">
+            <i class="fas fa-bullseye"></i>
+            <h4>Marketing Analytics</h4>
+            <p>Campaign ROI, attribution modeling, funnel analysis</p>
+          </div>
+          <div class="pillar-card" data-reveal data-reveal-delay="3">
+            <i class="fas fa-sitemap"></i>
+            <h4>Business Intelligence</h4>
+            <p>KPI dashboards, Power BI, data pipelines</p>
+          </div>
+          <div class="pillar-card" data-reveal data-reveal-delay="4">
+            <i class="fas fa-lightbulb"></i>
+            <h4>Strategic Thinking</h4>
+            <p>Data-to-decision frameworks, storytelling</p>
+          </div>
+        </div>
+        <div class="about-tags">
+          <span class="tag">Python</span>
+          <span class="tag">SQL</span>
+          <span class="tag">Power BI</span>
+          <span class="tag">Excel</span>
+          <span class="tag">Pandas</span>
+          <span class="tag">Matplotlib</span>
+          <span class="tag-amber tag">Marketing Analytics</span>
+          <span class="tag-lime tag">Business Intelligence</span>
+          <span class="tag-violet tag">A/B Testing</span>
+          <span class="tag-rose tag">Customer Segmentation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SKILLS ═══ -->
+<section id="skills" class="section-pad">
+  <div class="container">
+    <div class="eyebrow">02 — Skills</div>
+    <h2 class="heading-lg" data-reveal>Technical <span class="text-cyan">Arsenal</span></h2>
+    <p class="skills-intro" data-reveal data-reveal-delay="1">A robust, cross-disciplinary skillset built at the intersection of data engineering, marketing strategy, and business intelligence.</p>
+    <div class="skills-layout">
+      <div>
+        <div class="skill-category" data-reveal>
+          <div class="skill-cat-title">Data & Technical Skills</div>
+          <div class="skill-bars">
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fab fa-python"></i> Python (Pandas, Matplotlib)</div>
+                <span class="sbar-pct">88%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-cyan" data-w="88"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-database"></i> SQL</div>
+                <span class="sbar-pct">92%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-cyan" data-w="92"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-table"></i> Excel & Power Query</div>
+                <span class="sbar-pct">95%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-lime" data-w="95"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-chart-bar"></i> Power BI / DAX</div>
+                <span class="sbar-pct">90%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-lime" data-w="90"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="skill-category" style="margin-top:2.5rem;" data-reveal data-reveal-delay="2">
+          <div class="skill-cat-title">Business & Marketing Skills</div>
+          <div class="skill-bars">
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-ad"></i> Marketing Analytics</div>
+                <span class="sbar-pct">87%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-amber" data-w="87"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-users"></i> Customer Behavior Analysis</div>
+                <span class="sbar-pct">85%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-amber" data-w="85"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-funnel-dollar"></i> ROI & Attribution</div>
+                <span class="sbar-pct">89%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-violet" data-w="89"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-header">
+                <div class="sbar-name"><i class="fas fa-project-diagram"></i> Data-Driven Decision Making</div>
+                <span class="sbar-pct">93%</span>
+              </div>
+              <div class="sbar-track"><div class="sbar-fill fill-violet" data-w="93"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="skill-cat-title" data-reveal>Specialized Competencies</div>
+        <div class="skills-cards" data-reveal data-reveal-delay="1">
+          <div class="sk-card">
+            <i class="fas fa-microscope"></i>
+            <h4>Exploratory Data Analysis</h4>
+            <p>Uncovering patterns, outliers, and statistical insights from raw datasets</p>
+          </div>
+          <div class="sk-card">
+            <i class="fas fa-sitemap"></i>
+            <h4>Customer Segmentation</h4>
+            <p>RFM modeling, K-Means clustering, cohort analysis</p>
+          </div>
+          <div class="sk-card">
+            <i class="fas fa-flask"></i>
+            <h4>A/B Testing</h4>
+            <p>Statistical hypothesis testing for marketing experiments</p>
+          </div>
+          <div class="sk-card">
+            <i class="fas fa-tachometer-alt"></i>
+            <h4>KPI Dashboard Design</h4>
+            <p>Executive-ready dashboards with Power BI & advanced DAX</p>
+          </div>
+          <div class="sk-card">
+            <i class="fas fa-chart-area"></i>
+            <h4>Revenue Analytics</h4>
+            <p>Sales forecasting, cohort revenue, LTV modeling</p>
+          </div>
+          <div class="sk-card">
+            <i class="fas fa-user-minus"></i>
+            <h4>Churn Analysis</h4>
+            <p>Retention modeling, churn prediction, win-back strategies</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROJECTS ═══ -->
+<section id="projects" class="section-pad">
+  <div class="container">
+    <div class="eyebrow">03 — Projects</div>
+    <h2 class="heading-lg" data-reveal>Featured <span class="text-cyan">Work</span></h2>
+    <p class="projects-intro" data-reveal data-reveal-delay="1">Five real-world projects combining marketing strategy, business analysis, and data science — each with live visualizations and actionable insights.</p>
+
+    <!-- PROJECT 1: FEATURED -->
+    <div class="project-card featured" data-reveal>
+      <div class="proj-inner">
+        <div class="proj-visual">
+          <div class="dash-chrome">
+            <div class="chrome-bar">
+              <div class="chrome-dot" style="background:#ff5f57"></div>
+              <div class="chrome-dot" style="background:#febc2e"></div>
+              <div class="chrome-dot" style="background:#28c840"></div>
+              <span class="chrome-label">Sales & Marketing Performance Dashboard — Power BI</span>
+            </div>
+            <div class="chrome-body">
+              <div class="chrome-kpis">
+                <div class="ckpi"><div class="ckpi-val" style="color:var(--cyan)">$2.4M</div><div class="ckpi-lbl">Revenue</div></div>
+                <div class="ckpi"><div class="ckpi-val" style="color:var(--lime)">142%</div><div class="ckpi-lbl">ROI</div></div>
+                <div class="ckpi"><div class="ckpi-val" style="color:var(--amber)">4.7×</div><div class="ckpi-lbl">ROAS</div></div>
+                <div class="ckpi"><div class="ckpi-val" style="color:var(--violet)">$12</div><div class="ckpi-lbl">CAC</div></div>
+                <div class="ckpi"><div class="ckpi-val" style="color:var(--rose)">8.7%</div><div class="ckpi-lbl">Conv. Rate</div></div>
+                <div class="ckpi"><div class="ckpi-val" style="color:var(--cyan)">5.2K</div><div class="ckpi-lbl">Customers</div></div>
+              </div>
+              <div class="chrome-chart" style="height:140px;"><canvas id="proj1chart"></canvas></div>
+              <div class="chrome-mini-row">
+                <div class="cmini"><div class="cmini-label">Top Channel</div><div class="cmini-val">Email</div><div class="cmini-sub">38% of revenue · $12 CAC</div></div>
+                <div class="cmini"><div class="cmini-label">Best Quarter</div><div class="cmini-val">Q3 2024</div><div class="cmini-sub">ROAS peaked at 6.2×</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="proj-info">
+          <div class="proj-num">Project 01 · Featured</div>
+          <h3 class="proj-title">Sales & Marketing<br><span>Performance Analysis</span></h3>
+          <p class="proj-desc">End-to-end analysis of 12-month multi-channel marketing spend vs. revenue. Identified highest-ROI channels, optimized budget allocation across Facebook, Google, Email, and SEO — resulting in a 142% ROI improvement and $340K in recovered underperforming spend.</p>
+          <div class="proj-insights">
+            <h5>Key Business Insights</h5>
+            <div class="insight-row"><i class="fas fa-circle-check"></i><span>Email generated 38% of revenue at the lowest CAC ($12) — massively underinvested</span></div>
+            <div class="insight-row"><i class="fas fa-circle-check"></i><span>Paid Social ROAS peaked at 6.2× during Q3 flash campaigns — timing is everything</span></div>
+            <div class="insight-row"><i class="fas fa-circle-check"></i><span>Reallocating 20% of SEO budget to email lifted overall ROI by 142%</span></div>
+            <div class="insight-row"><i class="fas fa-circle-check"></i><span>Identified $340K in underperforming campaign spend across Google Display</span></div>
+          </div>
+          <div class="proj-tools">
+            <span class="tag">Python</span><span class="tag">SQL</span><span class="tag-lime tag">Power BI</span>
+            <span class="tag-amber tag">Excel</span><span class="tag">Pandas</span><span class="tag-violet tag">Matplotlib</span>
+          </div>
+          <div class="proj-btns">
+            <a href="https://github.com/MohamedYosry" target="_blank" class="btn btn-primary"><i class="fab fa-github"></i> View on GitHub</a>
+            <button class="btn btn-outline" onclick="openDash(1)"><i class="fas fa-external-link-alt"></i> Live Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID: Projects 2–5 -->
+    <div class="projects-grid">
+
+      <!-- PROJECT 2 -->
+      <div class="project-card grid-card" data-reveal>
+        <div class="proj-inner">
+          <div class="proj-visual">
+            <div class="dash-chrome" style="height:100%">
+              <div class="chrome-bar">
+                <div class="chrome-dot" style="background:#ff5f57"></div>
+                <div class="chrome-dot" style="background:#febc2e"></div>
+                <div class="chrome-dot" style="background:#28c840"></div>
+                <span class="chrome-label">Customer Segmentation · Python</span>
+              </div>
+              <div class="chrome-body">
+                <div class="chrome-kpis" style="grid-template-columns:repeat(2,1fr)">
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--cyan)">4</div><div class="ckpi-lbl">Segments</div></div>
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--lime)">+31%</div><div class="ckpi-lbl">Retention</div></div>
+                </div>
+                <div class="chrome-chart" style="height:120px;"><canvas id="proj2chart"></canvas></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-top:0.4rem;">
+                  <div style="background:rgba(6,214,255,0.08);border-radius:4px;padding:0.4rem 0.5rem;font-family:var(--ff-mono);font-size:0.58rem;color:var(--cyan)">🏆 Champions · 12% · 54% Revenue</div>
+                  <div style="background:rgba(168,255,62,0.08);border-radius:4px;padding:0.4rem 0.5rem;font-family:var(--ff-mono);font-size:0.58rem;color:var(--lime)">💛 Loyalists · 35% · Stable LTV</div>
+                  <div style="background:rgba(255,181,71,0.08);border-radius:4px;padding:0.4rem 0.5rem;font-family:var(--ff-mono);font-size:0.58rem;color:var(--amber)">⚠️ At-Risk · 28% · Win-back</div>
+                  <div style="background:rgba(255,84,112,0.08);border-radius:4px;padding:0.4rem 0.5rem;font-family:var(--ff-mono);font-size:0.58rem;color:var(--rose)">💤 Dormant · 25% · Churn Risk</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="proj-info">
+            <div class="proj-num">Project 02</div>
+            <h3 class="proj-title">Customer Segmentation<br><span>for Marketing Campaigns</span></h3>
+            <p class="proj-desc">Applied RFM analysis and K-Means clustering on 8,500+ customers to identify 4 behavioral segments. Enabled personalized campaigns that boosted retention by 31% and increased AOV by $24.</p>
+            <div class="proj-insights">
+              <h5>Key Insights</h5>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Champions (12%) drive 54% of total revenue</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>At-Risk segment recovered 28% with targeted win-back emails</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Retention improved 31% post-segmentation strategy</span></div>
+            </div>
+            <div class="proj-tools">
+              <span class="tag">Python</span><span class="tag">Scikit-learn</span><span class="tag-lime tag">K-Means</span><span class="tag-amber tag">SQL</span>
+            </div>
+            <div class="proj-btns">
+              <a href="https://github.com/MohamedYosry" target="_blank" class="btn btn-primary" style="font-size:0.8rem;padding:0.6rem 1.2rem"><i class="fab fa-github"></i> GitHub</a>
+              <button class="btn btn-outline" style="font-size:0.8rem;padding:0.6rem 1.2rem" onclick="openDash(2)"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 3 -->
+      <div class="project-card grid-card" data-reveal data-reveal-delay="2">
+        <div class="proj-inner">
+          <div class="proj-visual">
+            <div class="dash-chrome" style="height:100%">
+              <div class="chrome-bar">
+                <div class="chrome-dot" style="background:#ff5f57"></div>
+                <div class="chrome-dot" style="background:#febc2e"></div>
+                <div class="chrome-dot" style="background:#28c840"></div>
+                <span class="chrome-label">Digital Campaign Analysis · Power BI</span>
+              </div>
+              <div class="chrome-body">
+                <div class="chrome-kpis" style="grid-template-columns:repeat(2,1fr)">
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--violet)">4.2%</div><div class="ckpi-lbl">Avg CTR</div></div>
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--amber)">11.3%</div><div class="ckpi-lbl">Conv. Rate</div></div>
+                </div>
+                <div class="chrome-chart" style="height:130px;"><canvas id="proj3chart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="proj-info">
+            <div class="proj-num">Project 03</div>
+            <h3 class="proj-title">Digital Marketing<br><span>Campaign Analysis</span></h3>
+            <p class="proj-desc">Analyzed 6-month multi-channel digital campaign performance across Facebook, Google, TikTok, and Email. Benchmarked CTR, conversion rates, and CPA to identify the optimal channel mix.</p>
+            <div class="proj-insights">
+              <h5>Key Insights</h5>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Email campaigns delivered 3.1× higher CTR than paid social</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Google Search had lowest CPA at $8.20 — highest efficiency</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>TikTok drove 22% of top-of-funnel awareness at -60% cost vs FB</span></div>
+            </div>
+            <div class="proj-tools">
+              <span class="tag">Python</span><span class="tag-lime tag">Power BI</span><span class="tag-amber tag">Google Analytics</span><span class="tag">Excel</span>
+            </div>
+            <div class="proj-btns">
+              <a href="https://github.com/MohamedYosry" target="_blank" class="btn btn-primary" style="font-size:0.8rem;padding:0.6rem 1.2rem"><i class="fab fa-github"></i> GitHub</a>
+              <button class="btn btn-outline" style="font-size:0.8rem;padding:0.6rem 1.2rem" onclick="openDash(3)"><i class="fas fa-chart-bar"></i> Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 4 -->
+      <div class="project-card grid-card" data-reveal>
+        <div class="proj-inner">
+          <div class="proj-visual">
+            <div class="dash-chrome" style="height:100%">
+              <div class="chrome-bar">
+                <div class="chrome-dot" style="background:#ff5f57"></div>
+                <div class="chrome-dot" style="background:#febc2e"></div>
+                <div class="chrome-dot" style="background:#28c840"></div>
+                <span class="chrome-label">E-Commerce Analysis · Python + SQL</span>
+              </div>
+              <div class="chrome-body">
+                <div class="chrome-kpis" style="grid-template-columns:repeat(2,1fr)">
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--lime)">$890K</div><div class="ckpi-lbl">Annual Revenue</div></div>
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--amber)">+23%</div><div class="ckpi-lbl">YoY Growth</div></div>
+                </div>
+                <div class="chrome-chart" style="height:130px;"><canvas id="proj4chart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="proj-info">
+            <div class="proj-num">Project 04</div>
+            <h3 class="proj-title">E-Commerce Business<br><span>Revenue Analysis</span></h3>
+            <p class="proj-desc">Full business analysis of an e-commerce store: revenue trends, top-selling products, seasonal patterns, and customer purchase behavior. Built SQL queries across 50K+ transaction rows.</p>
+            <div class="proj-insights">
+              <h5>Key Insights</h5>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Electronics category drives 41% of revenue despite only 18% of SKUs</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Q4 seasonal spike: 65% revenue jump — insufficient inventory planning</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Repeat customers have 3.4× higher AOV than new buyers</span></div>
+            </div>
+            <div class="proj-tools">
+              <span class="tag">Python</span><span class="tag">SQL</span><span class="tag-lime tag">Power BI</span><span class="tag-amber tag">Pandas</span>
+            </div>
+            <div class="proj-btns">
+              <a href="https://github.com/MohamedYosry" target="_blank" class="btn btn-primary" style="font-size:0.8rem;padding:0.6rem 1.2rem"><i class="fab fa-github"></i> GitHub</a>
+              <button class="btn btn-outline" style="font-size:0.8rem;padding:0.6rem 1.2rem" onclick="openDash(4)"><i class="fas fa-store"></i> Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 5 -->
+      <div class="project-card grid-card" data-reveal data-reveal-delay="2">
+        <div class="proj-inner">
+          <div class="proj-visual">
+            <div class="dash-chrome" style="height:100%">
+              <div class="chrome-bar">
+                <div class="chrome-dot" style="background:#ff5f57"></div>
+                <div class="chrome-dot" style="background:#febc2e"></div>
+                <div class="chrome-dot" style="background:#28c840"></div>
+                <span class="chrome-label">Churn Analysis · Python + ML</span>
+              </div>
+              <div class="chrome-body">
+                <div class="chrome-kpis" style="grid-template-columns:repeat(2,1fr)">
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--rose)">18.4%</div><div class="ckpi-lbl">Churn Rate</div></div>
+                  <div class="ckpi"><div class="ckpi-val" style="color:var(--lime)">+29%</div><div class="ckpi-lbl">Retention ↑</div></div>
+                </div>
+                <div class="chrome-chart" style="height:130px;"><canvas id="proj5chart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="proj-info">
+            <div class="proj-num">Project 05</div>
+            <h3 class="proj-title">Customer Retention &<br><span>Churn Analysis</span></h3>
+            <p class="proj-desc">Built a churn prediction model using logistic regression on 12K customer records. Identified key churn drivers — price sensitivity, support touchpoints, and engagement gaps — and proposed targeted retention strategies.</p>
+            <div class="proj-insights">
+              <h5>Key Insights</h5>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Price is #1 churn driver for 42% of churned customers</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Customers with 2+ support tickets churn at 3× the baseline rate</span></div>
+              <div class="insight-row"><i class="fas fa-circle-check"></i><span>Proactive outreach at Day 14 of inactivity reduces churn 29%</span></div>
+            </div>
+            <div class="proj-tools">
+              <span class="tag">Python</span><span class="tag-rose tag">Scikit-learn</span><span class="tag">SQL</span><span class="tag-lime tag">Power BI</span>
+            </div>
+            <div class="proj-btns">
+              <a href="https://github.com/MohamedYosry" target="_blank" class="btn btn-primary" style="font-size:0.8rem;padding:0.6rem 1.2rem"><i class="fab fa-github"></i> GitHub</a>
+              <button class="btn btn-outline" style="font-size:0.8rem;padding:0.6rem 1.2rem" onclick="openDash(5)"><i class="fas fa-user-minus"></i> Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EXPERIENCE ═══ -->
+<section id="experience" class="section-pad">
+  <div class="container">
+    <div class="eyebrow">04 — Experience</div>
+    <h2 class="heading-lg" data-reveal>Professional <span class="text-cyan">Journey</span></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:1rem;" class="exp-layout">
+      <div>
+        <div class="timeline">
+          <div class="tl-item" data-reveal>
+            <div class="tl-dot"></div>
+            <div class="tl-meta">2023 — Present</div>
+            <div class="tl-title">Data Analyst</div>
+            <div class="tl-company"><i class="fas fa-building" style="color:var(--cyan);margin-right:0.4rem"></i>Freelance & Projects</div>
+            <div class="tl-desc">Delivering end-to-end data analysis projects for marketing and e-commerce clients. Building Power BI dashboards, Python scripts, and SQL pipelines that drive business decisions.</div>
+          </div>
+          <div class="tl-item" data-reveal data-reveal-delay="2">
+            <div class="tl-dot" style="border-color:var(--lime);box-shadow:0 0 12px rgba(168,255,62,0.4)"></div>
+            <div class="tl-meta" style="color:var(--lime)">2021 — 2023</div>
+            <div class="tl-title">Marketing Analyst</div>
+            <div class="tl-company"><i class="fas fa-building" style="color:var(--lime);margin-right:0.4rem"></i>Digital Marketing Agency</div>
+            <div class="tl-desc">Managed campaign performance analysis across Facebook, Google, and email channels. Reported weekly KPIs to clients, optimized ad spend allocation, and identified audience growth opportunities.</div>
+          </div>
+          <div class="tl-item" data-reveal data-reveal-delay="3">
+            <div class="tl-dot" style="border-color:var(--amber);box-shadow:0 0 12px rgba(255,181,71,0.4)"></div>
+            <div class="tl-meta" style="color:var(--amber)">2019 — 2021</div>
+            <div class="tl-title">Marketing Coordinator</div>
+            <div class="tl-company"><i class="fas fa-building" style="color:var(--amber);margin-right:0.4rem"></i>E-Commerce Company · Egypt</div>
+            <div class="tl-desc">Coordinated digital marketing campaigns, tracked performance metrics, and built Excel-based reporting systems. First exposure to data-driven marketing decision making.</div>
+          </div>
+        </div>
+      </div>
+      <div data-reveal data-reveal-delay="2">
+        <div class="skill-cat-title">Education & Certifications</div>
+        <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.5rem;">
+          <div class="pillar-card" style="display:flex;align-items:flex-start;gap:1rem;">
+            <i class="fas fa-graduation-cap" style="color:var(--cyan);font-size:1.4rem;margin-top:0.1rem;flex-shrink:0"></i>
+            <div>
+              <h4 style="font-family:var(--ff-display);font-size:0.95rem;font-weight:600">Bachelor's Degree</h4>
+              <p style="font-size:0.8rem;color:var(--cyan);margin:0.2rem 0">Business & Marketing</p>
+              <p style="font-size:0.78rem;color:var(--text-2)">Egyptian University · 2019</p>
+            </div>
+          </div>
+          <div class="pillar-card" style="display:flex;align-items:flex-start;gap:1rem;">
+            <i class="fab fa-google" style="color:var(--amber);font-size:1.4rem;margin-top:0.1rem;flex-shrink:0"></i>
+            <div>
+              <h4 style="font-family:var(--ff-display);font-size:0.95rem;font-weight:600">Google Data Analytics</h4>
+              <p style="font-size:0.8rem;color:var(--amber);margin:0.2rem 0">Professional Certificate</p>
+              <p style="font-size:0.78rem;color:var(--text-2)">Coursera · 2022</p>
+            </div>
+          </div>
+          <div class="pillar-card" style="display:flex;align-items:flex-start;gap:1rem;">
+            <i class="fab fa-microsoft" style="color:var(--violet);font-size:1.4rem;margin-top:0.1rem;flex-shrink:0"></i>
+            <div>
+              <h4 style="font-family:var(--ff-display);font-size:0.95rem;font-weight:600">Power BI Data Analyst</h4>
+              <p style="font-size:0.8rem;color:var(--violet);margin:0.2rem 0">Microsoft Certified (PL-300)</p>
+              <p style="font-size:0.78rem;color:var(--text-2)">Microsoft · 2023</p>
+            </div>
+          </div>
+          <div class="pillar-card" style="display:flex;align-items:flex-start;gap:1rem;">
+            <i class="fab fa-python" style="color:var(--lime);font-size:1.4rem;margin-top:0.1rem;flex-shrink:0"></i>
+            <div>
+              <h4 style="font-family:var(--ff-display);font-size:0.95rem;font-weight:600">Python for Data Science</h4>
+              <p style="font-size:0.8rem;color:var(--lime);margin:0.2rem 0">IBM Certificate</p>
+              <p style="font-size:0.78rem;color:var(--text-2)">Coursera · 2023</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" class="section-pad">
+  <div class="container">
+    <div class="eyebrow">05 — Contact</div>
+    <h2 class="heading-lg" data-reveal>Let's Build Something <span class="text-cyan">Together</span></h2>
+    <div class="contact-grid">
+      <div class="contact-left" data-reveal>
+        <p class="contact-tagline">Ready to transform your data into competitive advantage? Whether it's a dashboard, an analysis, or a full BI strategy — I'm available for freelance work, full-time roles, and consulting projects.</p>
+        <div class="contact-items">
+          <div class="ci">
+            <div class="ci-icon"><i class="fas fa-envelope"></i></div>
+            <div class="ci-body">
+              <h5>Email</h5>
+              <a href="mailto:mohamedmohamed210710@gmail.com">mohamedmohamed210710@gmail.com</a>
+            </div>
+          </div>
+          <div class="ci">
+            <div class="ci-icon"><i class="fas fa-phone"></i></div>
+            <div class="ci-body">
+              <h5>Phone / WhatsApp</h5>
+              <a href="tel:+201025857243">+20 10 2585 7243</a>
+            </div>
+          </div>
+          <div class="ci">
+            <div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="ci-body">
+              <h5>Location</h5>
+              <span>Egypt 🇪🇬 · Open to Remote & Relocation</span>
+            </div>
+          </div>
+          <div class="ci">
+            <div class="ci-icon"><i class="fas fa-clock"></i></div>
+            <div class="ci-body">
+              <h5>Availability</h5>
+              <span style="color:var(--lime)">✓ Available Now — Full-time & Freelance</span>
+            </div>
+          </div>
+        </div>
+        <div class="social-row">
+          <a href="https://github.com/MohamedYosry" target="_blank" class="soc-btn"><i class="fab fa-github"></i></a>
+          <a href="https://linkedin.com" target="_blank" class="soc-btn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://kaggle.com" target="_blank" class="soc-btn"><i class="fab fa-kaggle"></i></a>
+          <a href="mailto:mohamedmohamed210710@gmail.com" class="soc-btn"><i class="fas fa-envelope"></i></a>
+          <a href="https://wa.me/201025857243" target="_blank" class="soc-btn"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div data-reveal data-reveal-delay="2">
+        <div class="contact-form-wrap">
+          <div class="cf-title">Send a Message</div>
+          <div class="cf-sub">I reply within 24 hours. Let's discuss your project.</div>
+          <div class="cf-row">
+            <div class="cf-group"><label>Your Name</label><input type="text" placeholder="Ahmed Hassan"></div>
+            <div class="cf-group"><label>Email Address</label><input type="email" placeholder="ahmed@company.com"></div>
+          </div>
+          <div class="cf-group">
+            <label>Opportunity Type</label>
+            <select>
+              <option>Full-time Data Analyst Role</option>
+              <option>Freelance Project</option>
+              <option>Dashboard / BI Consulting</option>
+              <option>Marketing Analytics</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="cf-group"><label>Subject</label><input type="text" placeholder="Data Analysis Project / Job Opportunity"></div>
+          <div class="cf-group"><label>Message</label><textarea placeholder="Tell me about your project, dataset, timeline, or the role — I'd love to hear more..."></textarea></div>
+          <button class="btn-submit" onclick="submitForm(this)"><i class="fas fa-paper-plane"></i> Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">Mohamed<span>.</span></div>
+      <div class="footer-copy">© 2025 Mohamed Yosry Mohamed · Data Analyst · Egypt</div>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- DASHBOARD MODAL -->
+<div id="dashModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9000;backdrop-filter:blur(10px);align-items:center;justify-content:center;">
+  <div style="background:var(--bg-card);border:1px solid var(--border-accent);border-radius:var(--r-xl);max-width:900px;width:95%;max-height:90vh;overflow:auto;position:relative;box-shadow:var(--shadow-card)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)">
+      <div id="modalTitle" style="font-family:var(--ff-display);font-size:1.1rem;font-weight:600"></div>
+      <button onclick="closeDash()" style="color:var(--text-2);font-size:1.3rem;cursor:pointer;background:none;border:none;transition:color 0.2s" onmouseover="this.style.color='var(--rose)'" onmouseout="this.style.color='var(--text-2)'"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="modalBody" style="padding:2rem"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════
+// LOADER
+// ════════════════════════════
+(function(){
+  const bar = document.getElementById('lbar');
+  const pct = document.getElementById('lpct');
+  const loader = document.getElementById('loader');
+  let p = 0;
+  const iv = setInterval(()=>{
+    p = Math.min(p + Math.random()*15, 100);
+    bar.style.width = p+'%';
+    pct.textContent = Math.floor(p)+'%';
+    if(p >= 100){
+      clearInterval(iv);
+      setTimeout(()=>{ loader.classList.add('gone'); }, 300);
+    }
+  }, 60);
+})();
+
+// ════════════════════════════
+// CURSOR
+// ════════════════════════════
+const curDot = document.getElementById('cur-dot');
+const curRing = document.getElementById('cur-ring');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  curDot.style.left=mx+'px'; curDot.style.top=my+'px';
+});
+(function loop(){
+  rx += (mx-rx)*0.13; ry += (my-ry)*0.13;
+  curRing.style.left=rx+'px'; curRing.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.sk-card,.pillar-card,.project-card,.ci,.soc-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovered'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovered'));
+});
+
+// ════════════════════════════
+// NAV
+// ════════════════════════════
+const nav = document.getElementById('nav');
+const btt = document.getElementById('btt');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled', window.scrollY>60);
+  btt.classList.toggle('visible', window.scrollY>400);
+});
+btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+const toggle = document.getElementById('nav-toggle');
+const mMenu = document.getElementById('mobile-menu');
+const mClose = document.getElementById('mobile-close');
+toggle.addEventListener('click',()=>mMenu.classList.add('open'));
+mClose.addEventListener('click',()=>mMenu.classList.remove('open'));
+document.querySelectorAll('.mm-link').forEach(l=>l.addEventListener('click',()=>mMenu.classList.remove('open')));
+
+// ════════════════════════════
+// SCROLL REVEAL
+// ════════════════════════════
+const ro = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('revealed'); });
+},{threshold:0.08});
+document.querySelectorAll('[data-reveal]').forEach(el=>ro.observe(el));
+
+// ════════════════════════════
+// SKILL BARS
+// ════════════════════════════
+const barsObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.sbar-fill').forEach(b=>{
+        b.style.width = b.dataset.w+'%';
+      });
+    }
+  });
+},{threshold:0.2});
+document.querySelectorAll('.skill-bars').forEach(s=>barsObs.observe(s));
+
+// ════════════════════════════
+// COUNTERS
+// ════════════════════════════
+function animCounter(el, target, suffix){
+  let v=0, step=target/80;
+  const iv=setInterval(()=>{
+    v=Math.min(v+step, target);
+    el.textContent=Math.floor(v)+suffix;
+    if(v>=target) clearInterval(iv);
+  },20);
+}
+const statObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('[data-counter]').forEach(el=>{
+        animCounter(el, +el.dataset.counter, el.dataset.suffix||'');
+      });
+      statObs.disconnect();
+    }
+  });
+},{threshold:0.5});
+const statsRow = document.querySelector('.hero-stats-row');
+if(statsRow) statObs.observe(statsRow);
+
+// ════════════════════════════
+// CHART.JS DEFAULTS
+// ════════════════════════════
+Chart.defaults.color = '#4e5a7a';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = 'JetBrains Mono';
+Chart.defaults.font.size = 10;
+const C = {
+  cyan:'#06d6ff', lime:'#a8ff3e', amber:'#ffb547',
+  rose:'#ff5470', violet:'#8b5cf6',
+  cyanA:'rgba(6,214,255,0.2)', limeA:'rgba(168,255,62,0.15)',
+  amberA:'rgba(255,181,71,0.15)', roseA:'rgba(255,84,112,0.2)',
+  violetA:'rgba(139,92,246,0.2)'
+};
+
+// ── Hero Chart
+new Chart(document.getElementById('heroChart'),{
+  type:'bar',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets:[
+      {type:'bar',label:'Revenue ($K)',data:[120,145,133,178,162,195,220,198,240,215,260,280],
+       backgroundColor:C.cyanA,borderColor:C.cyan,borderWidth:1,borderRadius:3,yAxisID:'y'},
+      {type:'line',label:'ROI (%)',data:[62,70,68,85,82,98,112,105,120,110,130,142],
+       borderColor:C.lime,backgroundColor:C.limeA,borderWidth:2,pointRadius:2,
+       pointBackgroundColor:C.lime,tension:0.4,fill:true,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#4e5a7a',boxWidth:10}}},
+    scales:{
+      x:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},
+      y1:{position:'right',ticks:{color:C.lime,font:{size:9}},grid:{display:false}}
+    }
+  }
+});
+
+// ── Project 1 Chart
+new Chart(document.getElementById('proj1chart'),{
+  type:'bar',
+  data:{
+    labels:['Facebook','Google','Email','SEO','TikTok','Direct'],
+    datasets:[
+      {label:'Spend ($K)',data:[45,38,12,28,15,8],backgroundColor:C.cyanA,borderColor:C.cyan,borderWidth:1,borderRadius:3,yAxisID:'y'},
+      {label:'Revenue ($K)',data:[95,105,180,75,55,40],backgroundColor:C.limeA,borderColor:C.lime,borderWidth:1,borderRadius:3,yAxisID:'y'},
+      {type:'line',label:'ROI (%)',data:[111,176,1400,168,267,400],borderColor:C.amber,backgroundColor:'transparent',
+       borderWidth:2,pointRadius:3,pointBackgroundColor:C.amber,tension:0.3,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#4e5a7a',boxWidth:10,padding:8}}},
+    scales:{
+      x:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},
+      y1:{position:'right',ticks:{color:C.amber,font:{size:9}},grid:{display:false}}
+    }
+  }
+});
+
+// ── Project 2 Chart (Doughnut)
+new Chart(document.getElementById('proj2chart'),{
+  type:'doughnut',
+  data:{
+    labels:['Champions 12%','Loyalists 35%','At-Risk 28%','Dormant 25%'],
+    datasets:[{
+      data:[12,35,28,25],
+      backgroundColor:[C.cyanA,C.limeA,C.amberA,C.roseA],
+      borderColor:[C.cyan,C.lime,C.amber,C.rose],
+      borderWidth:2, hoverOffset:8
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'62%',
+    plugins:{legend:{position:'right',labels:{color:'#4e5a7a',boxWidth:10,padding:8,font:{size:9}}}}
+  }
+});
+
+// ── Project 3 Chart (Grouped Bar)
+new Chart(document.getElementById('proj3chart'),{
+  type:'bar',
+  data:{
+    labels:['Facebook','Google','Email','TikTok','YouTube'],
+    datasets:[
+      {label:'CTR %',data:[2.1,3.8,6.4,1.9,2.7],backgroundColor:C.violetA,borderColor:C.violet,borderWidth:1,borderRadius:3},
+      {label:'Conv %',data:[4.2,11.3,9.8,3.1,5.5],backgroundColor:C.limeA,borderColor:C.lime,borderWidth:1,borderRadius:3}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#4e5a7a',boxWidth:10,padding:8}}},
+    scales:{
+      x:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// ── Project 4 Chart (Line)
+new Chart(document.getElementById('proj4chart'),{
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets:[
+      {label:'Revenue ($K)',data:[52,60,58,70,68,74,80,78,75,95,145,135],
+       borderColor:C.lime,backgroundColor:C.limeA,borderWidth:2,
+       pointRadius:2,pointBackgroundColor:C.lime,tension:0.4,fill:true},
+      {label:'Orders',data:[280,320,300,370,360,395,410,400,390,490,720,680],
+       borderColor:C.amber,backgroundColor:'transparent',borderWidth:1.5,
+       pointRadius:2,pointBackgroundColor:C.amber,tension:0.4,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#4e5a7a',boxWidth:10,padding:8}}},
+    scales:{
+      x:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{display:false}},
+      y:{ticks:{color:'#4e5a7a',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},
+      y1:{position:'right',ticks:{color:C.amber,font:{size:9}},grid:{display:false}}
+    }
+  }
+});
+
+// ── Project 5 Chart (Churn Funnel / Bar)
+new Chart(document.getElementById('proj5chart'),{
+  type:'bar',
+  data:{
+    labels:['Day 1-7','Day 8-14','Day 15-30','Day 31-60','Day 60+'],
+    datasets:[
+      {label:'Active Users',data:[1000,840,680,520,380],backgroundColor:C.cyanA,borderColor:C.cyan,borderWidth:1,borderRadius:3},
+      {label:'Churned',data:[0,160,160,160,140],backgroundColor:C.roseA,borderColor:C.rose,borderWidth:1,borderRadius:3}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#4e5a7a',boxWidth:10,padding:8}}},
+    scales:{
+      x:{stacked:true,ticks:{color:'#4e5a7a',font:{size:9}},grid:{display:false}},
+      y:{stacked:false,ticks:{color:'#4e5a7a',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  }
+});
+
+// ════════════════════════════
+// SMOOTH SCROLL
+// ════════════════════════════
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+
+// ════════════════════════════
+// FORM SUBMIT
+// ════════════════════════════
+function submitForm(btn){
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Sending...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.innerHTML='<i class="fas fa-check"></i> Message Sent!';
+    btn.style.background='var(--lime)';
+    setTimeout(()=>{
+      btn.innerHTML='<i class="fas fa-paper-plane"></i> Send Message';
+      btn.style.background=''; btn.disabled=false;
+    },3500);
+  },1800);
+}
+
+// ════════════════════════════
+// DASHBOARD MODAL
+// ════════════════════════════
+const dashData = {
+  1:{title:'Sales & Marketing Performance — Full Dashboard',
+     html:`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+      ${['$2.4M Revenue','142% ROI','4.7× ROAS','$12 CAC'].map((v,i)=>`<div style="background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center"><div style="font-family:var(--ff-display);font-size:1.4rem;font-weight:700;color:${['#06d6ff','#a8ff3e','#ffb547','#8b5cf6'][i]}">${v.split(' ')[0]}</div><div style="font-family:var(--ff-mono);font-size:0.65rem;color:var(--text-3);margin-top:0.2rem">${v.split(' ').slice(1).join(' ')}</div></div>`).join('')}
+     </div><div style="height:300px;position:relative"><canvas id="m1"></canvas></div>
+     <div style="margin-top:1rem;font-family:var(--ff-mono);font-size:0.75rem;color:var(--text-2);padding:1rem;background:var(--bg-2);border-radius:8px;border-left:3px solid var(--lime)">
+     💡 <strong style="color:var(--lime)">Top Finding:</strong> Email marketing at $12 CAC vs Facebook's $38 CAC — reallocating 20% budget to email lifts overall ROI by 142%</div>`},
+  2:{title:'Customer Segmentation Model — Full Analysis',
+     html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem"><div style="height:280px;position:relative"><canvas id="m2"></canvas></div><div><div style="font-family:var(--ff-mono);font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:1rem">Segment Breakdown</div>${[['Champions','#06d6ff','12%','Freq: High · RFM: 555 · AOV: $420'],['Loyalists','#a8ff3e','35%','Freq: Med · RFM: 344 · AOV: $210'],['At-Risk','#ffb547','28%','Freq: Low · RFM: 211 · Win-back needed'],['Dormant','#ff5470','25%','Freq: None · RFM: 111 · Churn risk']].map(([n,c,p,d])=>`<div style="display:flex;align-items:flex-start;gap:0.8rem;margin-bottom:0.8rem;padding:0.8rem;background:var(--bg-2);border-radius:6px;border-left:3px solid ${c}"><div style="font-family:var(--ff-display);font-size:1.1rem;font-weight:700;color:${c};min-width:40px">${p}</div><div><div style="font-weight:600;font-size:0.9rem">${n}</div><div style="font-size:0.75rem;color:var(--text-2);margin-top:0.2rem">${d}</div></div></div>`).join('')}</div></div>`},
+  3:{title:'Digital Campaign Performance — Channel Analysis',
+     html:`<div style="height:300px;position:relative;margin-bottom:1.5rem"><canvas id="m3"></canvas></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem">${[['Facebook','2.1% CTR','4.2% Conv','$18 CPA'],['Google Search','3.8% CTR','11.3% Conv','$8.2 CPA'],['Email','6.4% CTR','9.8% Conv','$3.1 CPA'],['TikTok','1.9% CTR','3.1% Conv','$22 CPA'],['YouTube','2.7% CTR','5.5% Conv','$15 CPA']].map(([n,...stats])=>`<div style="background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.9rem"><div style="font-family:var(--ff-display);font-weight:700;font-size:0.9rem;margin-bottom:0.5rem">${n}</div>${stats.map(s=>`<div style="font-size:0.75rem;color:var(--text-2)">${s}</div>`).join('')}</div>`).join('')}</div>`},
+  4:{title:'E-Commerce Revenue Analysis — Full Report',
+     html:`<div style="height:280px;position:relative;margin-bottom:1.5rem"><canvas id="m4"></canvas></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">${[['Electronics','41% Revenue · 18% SKUs','#06d6ff'],['Clothing','28% Revenue · 35% SKUs','#a8ff3e'],['Home & Kitchen','18% Revenue · 27% SKUs','#ffb547'],['Books & More','13% Revenue · 20% SKUs','#8b5cf6']].map(([n,d,c])=>`<div style="background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.9rem;border-left:3px solid ${c}"><div style="font-weight:700;font-size:0.9rem;color:${c}">${n}</div><div style="font-size:0.78rem;color:var(--text-2);margin-top:0.3rem">${d}</div></div>`).join('')}</div>`},
+  5:{title:'Customer Churn Analysis — Retention Model',
+     html:`<div style="height:280px;position:relative;margin-bottom:1.5rem"><canvas id="m5"></canvas></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-bottom:1rem">${[['18.4%','Overall Churn Rate','#ff5470'],['Day 14','Critical Dropout Point','#ffb547'],['+29%','Post-intervention Retention','#a8ff3e']].map(([v,l,c])=>`<div style="background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.9rem;text-align:center"><div style="font-family:var(--ff-display);font-size:1.4rem;font-weight:700;color:${c}">${v}</div><div style="font-size:0.72rem;color:var(--text-2);margin-top:0.2rem">${l}</div></div>`).join('')}</div>`}
+};
+
+let modalChartInstance = null;
+function openDash(n){
+  const d=dashData[n];
+  if(!d)return;
+  document.getElementById('modalTitle').textContent=d.title;
+  document.getElementById('modalBody').innerHTML=d.html;
+  document.getElementById('dashModal').style.display='flex';
+  document.body.style.overflow='hidden';
+
+  // Render modal charts
+  setTimeout(()=>{
+    const opts = {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#4e5a7a',boxWidth:10}}},scales:{x:{ticks:{color:'#4e5a7a',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#4e5a7a',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}};
+    if(n===1&&document.getElementById('m1')){
+      new Chart(document.getElementById('m1'),{type:'bar',data:{labels:['Facebook','Google','Email','SEO','TikTok','Direct'],datasets:[{label:'Spend ($K)',data:[45,38,12,28,15,8],backgroundColor:'rgba(6,214,255,0.2)',borderColor:'#06d6ff',borderWidth:1,borderRadius:4},{label:'Revenue ($K)',data:[95,105,180,75,55,40],backgroundColor:'rgba(168,255,62,0.2)',borderColor:'#a8ff3e',borderWidth:1,borderRadius:4}]},options:opts});
+    }
+    if(n===2&&document.getElementById('m2')){
+      new Chart(document.getElementById('m2'),{type:'doughnut',data:{labels:['Champions','Loyalists','At-Risk','Dormant'],datasets:[{data:[12,35,28,25],backgroundColor:['rgba(6,214,255,0.3)','rgba(168,255,62,0.3)','rgba(255,181,71,0.3)','rgba(255,84,112,0.3)'],borderColor:['#06d6ff','#a8ff3e','#ffb547','#ff5470'],borderWidth:2,hoverOffset:10}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#4e5a7a',boxWidth:12,padding:12}}}}});
+    }
+    if(n===3&&document.getElementById('m3')){
+      new Chart(document.getElementById('m3'),{type:'bar',data:{labels:['Facebook','Google','Email','TikTok','YouTube'],datasets:[{label:'CTR %',data:[2.1,3.8,6.4,1.9,2.7],backgroundColor:'rgba(139,92,246,0.2)',borderColor:'#8b5cf6',borderWidth:1,borderRadius:4},{label:'Conv %',data:[4.2,11.3,9.8,3.1,5.5],backgroundColor:'rgba(168,255,62,0.2)',borderColor:'#a8ff3e',borderWidth:1,borderRadius:4},{label:'CPA ($)',data:[18,8.2,3.1,22,15],backgroundColor:'rgba(255,181,71,0.2)',borderColor:'#ffb547',borderWidth:1,borderRadius:4}]},options:opts});
+    }
+    if(n===4&&document.getElementById('m4')){
+      new Chart(document.getElementById('m4'),{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{label:'Revenue ($K)',data:[52,60,58,70,68,74,80,78,75,95,145,135],borderColor:'#a8ff3e',backgroundColor:'rgba(168,255,62,0.1)',borderWidth:2,pointRadius:3,fill:true,tension:0.4},{label:'Target ($K)',data:[55,60,65,70,72,75,80,82,85,90,95,100],borderColor:'rgba(6,214,255,0.5)',backgroundColor:'transparent',borderWidth:1,borderDash:[4,4],pointRadius:0,tension:0}]},options:opts});
+    }
+    if(n===5&&document.getElementById('m5')){
+      new Chart(document.getElementById('m5'),{type:'line',data:{labels:['Month 1','Month 2','Month 3','Month 4','Month 5','Month 6'],datasets:[{label:'Without Intervention',data:[18.4,19.1,20.3,21.8,23.2,24.5],borderColor:'#ff5470',backgroundColor:'rgba(255,84,112,0.1)',borderWidth:2,pointRadius:3,tension:0.4,fill:true},{label:'With Intervention',data:[18.4,16.2,14.8,13.5,12.1,13.1],borderColor:'#a8ff3e',backgroundColor:'rgba(168,255,62,0.1)',borderWidth:2,pointRadius:3,tension:0.4,fill:true}]},options:opts});
+    }
+  },100);
+}
+function closeDash(){
+  document.getElementById('dashModal').style.display='none';
+  document.body.style.overflow='';
+}
+document.getElementById('dashModal').addEventListener('click',e=>{ if(e.target===document.getElementById('dashModal')) closeDash(); });
+
+// ════════════════════════════
+// DOWNLOAD CV
+// ════════════════════════════
+function downloadCV(e){
+  e.preventDefault();
+  const txt = `MOHAMED YOSRY MOHAMED\nData Analyst | Marketing & Business Analytics\n\nEmail: mohamedmohamed210710@gmail.com\nPhone: +20 1025857243\nLocation: Egypt (Open to Remote)\n\nSKILLS: Python, SQL, Power BI, Excel, Pandas, Matplotlib, Marketing Analytics, Business Intelligence, Customer Segmentation, A/B Testing, ROI Analysis\n\nGitHub: https://github.com/MohamedYosry`;
+  const b=new Blob([txt],{type:'text/plain'});
+  const u=URL.createObjectURL(b);
+  const a=document.createElement('a');
+  a.href=u; a.download='Mohamed_Yosry_CV.txt'; a.click();
+  URL.revokeObjectURL(u);
+}
+</script>
+</body>
+</html>
